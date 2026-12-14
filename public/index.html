@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="404Signalisation - Application de securite urbaine pour Goma et Kinshasa">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231a1a2e'/%3E%3Cstop offset='100%25' stop-color='%233498db'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M50 5 L90 20 L90 55 Q90 80 50 95 Q10 80 10 55 L10 20 Z' fill='url(%23g)'/%3E%3Ctext x='50' y='59' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='26' font-weight='bold'%3E404%3C/text%3E%3C/svg%3E">
+    <title>404 Signalisation - Signaler une Urgence</title>
+    
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Login Section -->
+        <section id="login-section" class="active">
+            <div class="login-container">
+                <div class="logo">
+                    <i class="fas fa-shield-halved"></i>
+                    <h1>404 Signalisation</h1>
+                </div>
+                <p class="tagline">Votre securite, notre priorite</p>
+                
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-telephone">
+                            <i class="fas fa-phone"></i> Numero de telephone
+                        </label>
+                        <input type="tel" id="login-telephone" placeholder="+243..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password">
+                            <i class="fas fa-lock"></i> Mot de passe
+                        </label>
+                        <input type="password" id="login-password" placeholder="Votre mot de passe" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Se connecter
+                    </button>
+                </form>
+
+                <div id="login-loader" class="login-loader hidden">
+                    <div class="walk-container">
+                        <div class="walker">
+                            <div class="head"></div>
+                            <div class="torso"></div>
+                            <div class="leg left"></div>
+                            <div class="leg right"></div>
+                            <div class="arm left"></div>
+                            <div class="arm right"></div>
+                        </div>
+                    </div>
+                    <p class="loader-text">Connexion en cours...</p>
+                </div>
+                
+                <div class="auth-toggle">
+                    <p>Pas encore de compte? <a href="#" id="show-register">S'inscrire</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2FA Verification -->
+        <section id="verify-2fa-section">
+            <div class="login-container">
+                <div class="logo">
+                    <i class="fas fa-shield-halved"></i>
+                    <h1>Verification 2FA</h1>
+                </div>
+                
+                <form id="verify-2fa-form">
+                    <div class="form-group">
+                        <label for="2fa-code">
+                            <i class="fas fa-key"></i> Code de verification
+                        </label>
+                        <input type="text" id="2fa-code" placeholder="Entrez le code a 6 chiffres" maxlength="6" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-check"></i> Verifier
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Register Section -->
+        <section id="register-section">
+            <div class="login-container">
+                <div class="logo">
+                    <i class="fas fa-shield-halved"></i>
+                    <h1>Inscription</h1>
+                </div>
+                
+                <form id="register-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-nom">
+                                <i class="fas fa-user"></i> Nom
+                            </label>
+                            <input type="text" id="reg-nom" placeholder="Votre nom" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reg-prenom">
+                                <i class="fas fa-user"></i> Prenom
+                            </label>
+                            <input type="text" id="reg-prenom" placeholder="Votre prenom" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reg-telephone">
+                            <i class="fas fa-phone"></i> Telephone
+                        </label>
+                        <input type="tel" id="reg-telephone" placeholder="+243..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reg-email">
+                            <i class="fas fa-envelope"></i> Email
+                        </label>
+                        <input type="email" id="reg-email" placeholder="email@exemple.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reg-password">
+                            <i class="fas fa-lock"></i> Mot de passe
+                        </label>
+                        <input type="password" id="reg-password" placeholder="Minimum 6 caracteres" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reg-ville">
+                                <i class="fas fa-city"></i> Ville
+                            </label>
+                            <select id="reg-ville" required>
+                                <option value="Goma">Goma</option>
+                                <option value="Kinshasa">Kinshasa</option>
+                                <option value="Beni">Beni</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reg-quartier">
+                                <i class="fas fa-map-marker-alt"></i> Quartier
+                            </label>
+                            <select id="reg-quartier">
+                                <option value="">Selectionner...</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reg-avenue">
+                            <i class="fas fa-road"></i> Avenue
+                        </label>
+                        <input type="text" id="reg-avenue" placeholder="Votre avenue">
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-user-plus"></i> S'inscrire
+                    </button>
+                </form>
+                
+                <div class="auth-toggle">
+                    <p>Deja un compte? <a href="#" id="show-login">Se connecter</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard -->
+        <section id="dashboard-section">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-content">
+                    <div class="logo-small">
+                        <i class="fas fa-shield-halved"></i>
+                        <span>404 Signalisation</span>
+                    </div>
+                    <div class="user-menu">
+                        <button id="btn-call" class="icon-btn" title="Appeler le Centre de Securite">
+                            <i class="fas fa-phone"></i>
+                        </button>
+                        <button id="btn-chat" class="icon-btn" title="Chat">
+                            <i class="fas fa-comments"></i>
+                        </button>
+                        <button id="btn-history" class="icon-btn" title="Mon Historique">
+                            <i class="fas fa-history"></i>
+                        </button>
+                        <button id="btn-profile" class="icon-btn">
+                            <i class="fas fa-user-circle"></i>
+                        </button>
+                        <button id="btn-logout" class="icon-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Map Container -->
+            <div class="map-section">
+                <div id="map" class="map-container"></div>
+            </div>
+
+            <!-- Emergency Button (centered and round) -->
+            <div class="emergency-section">
+                <button id="emergency-btn" class="emergency-button round">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>ALERTE D'URGENCE</span>
+                </button>
+            </div>
+
+            <!-- Alert Form -->
+            <div id="alert-form-container" class="alert-form-container hidden">
+                <div class="alert-form">
+                    <div class="form-header">
+                        <h3>Nouvelle Alerte</h3>
+                        <button id="close-alert-form" class="close-btn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <form id="alert-form">
+                        <div class="form-group">
+                            <label>Type d'urgence</label>
+                            <div id="emergency-types" class="emergency-types-grid"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alert-description">
+                                <i class="fas fa-align-left"></i> Description
+                            </label>
+                            <textarea id="alert-description" rows="3" placeholder="Decrivez la situation..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-map-marker-alt"></i> Position
+                            </label>
+                            <div id="alert-location" class="location-display">
+                                <div class="location-info">
+                                    <div class="location-coords">
+                                        <span class="lat">Lat: --</span>
+                                        <span class="lng">Lng: --</span>
+                                    </div>
+                                    <div class="location-address">
+                                        <span class="ville"><i class="fas fa-city"></i> <strong>Ville:</strong> --</span>
+                                        <span class="quartier"><i class="fas fa-map-pin"></i> <strong>Quartier:</strong> --</span>
+                                        <span class="avenue-display"><i class="fas fa-road"></i> <strong>Avenue:</strong> --</span>
+                                        <span class="accuracy"><i class="fas fa-crosshairs"></i> <strong>Precision:</strong> --</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alert-photo">
+                                <i class="fas fa-camera"></i> Photo (optionnel)
+                            </label>
+                            <input type="file" id="alert-photo" accept="image/*" capture="environment">
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" id="cancel-alert" class="btn-secondary">Annuler</button>
+                            <button type="submit" class="btn-danger">
+                                <i class="fas fa-paper-plane"></i> Envoyer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section (outside dashboard) -->
+        <section id="history-section">
+            <div class="history-header">
+                <button id="back-to-dashboard" class="icon-btn">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2><i class="fas fa-history"></i> Mon Historique</h2>
+            </div>
+            <div id="history-list" class="alerts-list"></div>
+        </section>
+
+        <!-- Chat Section -->
+        <section id="chat-section">
+            <div class="chat-header">
+                <button id="back-to-dashboard-from-chat" class="icon-btn">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2><i class="fas fa-comments"></i> Chat avec le Centre de Securite</h2>
+            </div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-input-area">
+                    <button type="button" id="btn-voice-citizen" class="icon-btn voice-btn" title="Envoyer un message vocal">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <input type="text" id="chat-input" placeholder="Tapez votre message..." autocomplete="off">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+        </section>
+
+        <!-- Profile Modal -->
+        <div id="profile-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Mon Profil</h3>
+                    <button class="close-modal" data-modal="profile-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="profile-form">
+                        <div class="form-group">
+                            <label for="profile-nom">Nom</label>
+                            <input type="text" id="profile-nom">
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-prenom">Prenom</label>
+                            <input type="text" id="profile-prenom">
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-email">Email</label>
+                            <input type="email" id="profile-email">
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-ville">
+                                <i class="fas fa-city"></i> Ville
+                            </label>
+                            <select id="profile-ville">
+                                <option value="Goma">Goma</option>
+                                <option value="Kinshasa">Kinshasa</option>
+                                <option value="Beni">Beni</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="profile-quartier">Quartier</label>
+                            <select id="profile-quartier">
+                                <option value="">Selectionner...</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Enregistrer</button>
+                    </form>
+                    
+                    <hr>
+                    
+                    <div class="tfa-section">
+                        <h4>Authentification a deux facteurs (2FA)</h4>
+                        <p>Ajoutez une couche de securite supplementaire a votre compte.</p>
+                        <button id="setup-2fa" class="btn-secondary">
+                            <i class="fas fa-shield-alt"></i> Configurer 2FA
+                        </button>
+                    </div>
+                    
+                    <div id="2fa-modal" class="modal hidden">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3>Configuration 2FA</h3>
+                                <button class="close-modal" data-modal="2fa-modal">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <p>Scannez ce QR code avec votre application d'authentification (Google Authenticator, Authy, etc.)</p>
+                                <img id="2fa-qrcode" src="" alt="QR Code 2FA">
+                                <p>Ou entrez ce code manuellement: <strong id="2fa-secret"></strong></p>
+                                <form id="enable-2fa-form">
+                                    <div class="form-group">
+                                        <label for="enable-2fa-code">Code de verification</label>
+                                        <input type="text" id="enable-2fa-code" maxlength="6" placeholder="Code a 6 chiffres">
+                                    </div>
+                                    <button type="submit" class="btn-primary">Activer 2FA</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call Modal - Choose call type -->
+        <div id="call-modal" class="modal hidden">
+            <div class="modal-content call-modal-content">
+                <div class="modal-header">
+                    <h3>Appel au Centre de Securite</h3>
+                    <button class="close-modal" data-modal="call-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body call-modal-body">
+                    <p class="call-modal-text">Choisissez le type d'appel</p>
+                    <div class="call-options">
+                        <button id="btn-audio-call" class="call-option-btn">
+                            <i class="fas fa-phone-alt"></i>
+                            <span>Appel Vocal</span>
+                        </button>
+                        <button id="btn-video-call" class="call-option-btn video">
+                            <i class="fas fa-video"></i>
+                            <span>Appel Video</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Incoming Call Modal -->
+        <div id="incoming-call-modal" class="modal hidden">
+            <div class="modal-content incoming-call-content">
+                <div class="incoming-call-animation">
+                    <i class="fas fa-phone-volume"></i>
+                </div>
+                <h3 id="incoming-call-title">Appel entrant</h3>
+                <p id="incoming-call-type" class="incoming-call-type">Appel vocal de <span id="incoming-call-user"></span></p>
+                <div class="incoming-call-location" id="incoming-call-location-container">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span id="incoming-call-location">Position detectee...</span>
+                </div>
+                <div class="incoming-call-actions">
+                    <button id="btn-reject-call" class="call-action-btn reject">
+                        <i class="fas fa-phone-slash"></i>
+                    </button>
+                    <button id="btn-answer-call" class="call-action-btn answer">
+                        <i class="fas fa-phone"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Call Modal -->
+        <div id="active-call-modal" class="modal hidden">
+            <div class="modal-content active-call-content">
+                <div class="call-header-info">
+                    <h3 id="call-status">Connexion en cours...</h3>
+                    <div id="call-location-info" class="call-location-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="call-location-text"></span>
+                    </div>
+                </div>
+                <div class="video-container" id="video-container">
+                    <video id="remote-video" autoplay playsinline></video>
+                    <audio id="remote-audio" autoplay playsinline></audio>
+                    <video id="local-video" autoplay playsinline muted></video>
+                </div>
+                <div class="call-controls">
+                    <button id="btn-mute" class="call-control-btn">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button id="btn-video-off" class="call-control-btn" style="display: none;">
+                        <i class="fas fa-video-slash"></i>
+                    </button>
+                    <button id="btn-end-call" class="call-control-btn end">
+                        <i class="fas fa-phone-slash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
